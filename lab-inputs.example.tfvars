@@ -1,0 +1,5 @@
+region         = "us-east-1"
+child_name     = "demo.dev.example.com"
+parent_zone_id = "REPLACE_WITH_PARENT_ZONE_ID"
+alb_dns_name   = "REPLACE_WITH_ALB_DNS_NAME"
+alb_zone_id    = "REPLACE_WITH_ALB_CANONICAL_ZONE_ID"

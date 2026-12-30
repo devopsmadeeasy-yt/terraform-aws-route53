@@ -1,0 +1,429 @@
+{
+  "series": "AWS",
+  "episode": 14,
+  "title": "Terraform on AWS: Route 53",
+  "platform": "youtube",
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    {
+      "duration": 3,
+      "type": "intro"
+    },
+    {
+      "type": "hook",
+      "duration": 11,
+      "headline": "Terraform created the record. Why can DNS still fail?",
+      "narration": "Explain DNS delegation, hosted zones, records and ALB alias routing; verify resolution in an authorized dev lab.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Objective",
+      "notes": "The renderer adds the approved full-screen opening and closing. Keep the tutorial silent. Publication title: Terraform on AWS - EP 14 - Route 53.",
+      "footer": "Review only • Owner storyboard approval required before rendering"
+    },
+    {
+      "type": "explanation",
+      "duration": 11,
+      "headline": "The lab changes one thing: whether the parent refers",
+      "narration": "Build the child zone once. Query it before delegation, then publish the parent NS record and query again. The two child records stay the same, so the comparison isolates discovery from record creation.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Objective",
+      "notes": "Use the approved navy/purple DME layout and channel / video / chapter overlay. No episode number or extra logo in the overlay.",
+      "footer": "Owner-reviewed EP07 master unavailable • Visual parity not established"
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "A cold resolver follows referrals to find authority",
+      "narration": "On a cold cache, the recursive resolver starts at the root, follows the TLD referral, and reaches the authoritative chain for the parent. At the child boundary, it needs the parent’s NS referral to find the child’s servers.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS Foundations",
+      "notes": "Reveal the arrows in order. Arrows show the resolver’s discovery sequence, not servers forwarding DNS queries to each other.",
+      "footer": "NS delegation tells resolvers which servers to ask next",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Root and TLD",
+            "detail": "The resolver follows referrals toward the parent zone."
+          },
+          {
+            "label": "Parent authority",
+            "detail": "The resolver asks here and receives the child NS referral."
+          },
+          {
+            "label": "Child authority",
+            "detail": "The resolver asks an assigned server for the child’s A record."
+          }
+        ],
+        "links": [
+          "Find parent",
+          "Follow child NS"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 13,
+      "headline": "A direct query skips discovery",
+      "narration": "Give dig an assigned child server and disable recursion. That server can answer authoritatively even before the parent publishes delegation. The aa flag identifies an authoritative response; it does not establish public discoverability.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS Foundations",
+      "notes": "Keep child authority at the right-hand anchor from the previous diagram. Highlight the direct path; do not animate a parent hop.",
+      "footer": "Direct test: does this server answer for the child?",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "dig with explicit server",
+            "detail": "Ask an assigned child server directly, without requesting recursion."
+          },
+          {
+            "label": "Child authority",
+            "detail": "Answers from its hosted zone without consulting the parent."
+          }
+        ],
+        "links": [
+          "Query directly"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "The parent and child own different records",
+      "narration": "A hosted zone holds records for a DNS namespace. The parent publishes an NS record at the child name. The child zone has its own apex NS and SOA, plus the two A records we manage. Child apex NS alone does not create the parent referral.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS Foundations",
+      "notes": "Keep the two lab A records inside the child boundary. Highlight the parent-side NS separately.",
+      "footer": "Same child name • Different zone boundaries",
+      "concept": {
+        "kind": "stack",
+        "nodes": [
+          {
+            "label": "Dedicated parent zone",
+            "detail": "Holds the delegation NS RRset at the child name."
+          },
+          {
+            "label": "Disposable child zone",
+            "detail": "Holds apex NS/SOA, check A, and the apex A alias."
+          }
+        ],
+        "links": [
+          "Delegates child"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 13,
+      "headline": "Both queries return A answers, but the values come from different places",
+      "narration": "The check record stores one literal IPv4 address. The apex alias points to an existing ALB, and Route 53 returns IPv4 answers for that target. Clients see A records, not an ALIAS record type.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS Foundations",
+      "notes": "The documentation IP is not an endpoint. The alias can be used at the zone apex; an apex CNAME cannot coexist with the required NS and SOA.",
+      "footer": "Literal address vs. AWS alias target",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Literal A: check",
+            "detail": "Returns the configured documentation address 192.0.2.10."
+          },
+          {
+            "label": "A alias: zone apex",
+            "detail": "Returns IPv4 addresses for the existing ALB target."
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 11,
+      "headline": "Simple here; weighted is a DNS answer policy",
+      "narration": "Simple routing fits this lab: one record configuration per name and type. Weighted routing selects among eligible records with the same name and type using relative weights. Resolver caching means DNS weights are not HTTP request percentages.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "DNS Foundations",
+      "notes": "Comparison only. Deploy no weighted records.",
+      "footer": "The lab uses simple routing only",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Simple routing",
+            "detail": "One record configuration per name and type; an alias can return several IPs."
+          },
+          {
+            "label": "Weighted routing",
+            "detail": "Relative weights guide selection among eligible DNS records."
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Approve the fixture and the spend before any apply",
+      "narration": "Use Linux or macOS, Terraform, AWS CLI and dig. Get explicit sandbox, DNS-change and spend approval. Use fresh local state, a dedicated publicly reachable parent, an unused child name and an existing approved IPv4 ALB with a test listener.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cost & Lab Gates",
+      "notes": "Confirm parent authority, snapshot parent RRsets and stop on a child conflict. Confirm the ALB DNS name, canonical zone ID and IPv4 setup. Keep short-lived auth and real fixtures off-screen.",
+      "footer": "Zones and queries can incur charges • No domain purchase or new ALB"
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Pin both Terraform and the AWS provider (1/2)",
+      "narration": "These are proposed exact pins, not a verified toolchain. Confirm both releases and check the versioned provider and AWS docs for ALB alias inputs before the lab. After successful init, retain the reviewed provider lock file.",
+      "filename": "versions.tf",
+      "language": "hcl",
+      "code": "terraform {\n  required_version = \"= 1.17.3\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"= 6.75.0\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = var.region",
+      "chapter": "Terraform Build",
+      "notes": "Setup is one file; the provider block is immediately below the pinned requirements in the companion. Do not commit state, plans or lab values.",
+      "footer": "Unverified pins • Confirm availability and compatibility"
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Pin both Terraform and the AWS provider (2/2)",
+      "narration": "",
+      "filename": "versions.tf",
+      "language": "hcl",
+      "code": "}",
+      "chapter": "Terraform Build",
+      "notes": "Continue the same example in source order.",
+      "footer": "Continuation; the complete source remains in the companion repository."
+    },
+    {
+      "type": "code",
+      "duration": 14,
+      "headline": "Use a private, untracked fixture file",
+      "narration": "The example is a placeholder guide, not an AWS fixture. Create your own untracked lab.tfvars with approved values. Supply the fully qualified child name without a trailing dot. The separate delegate variable defaults to false.",
+      "filename": "lab-inputs.example.tfvars",
+      "language": "hcl",
+      "code": "region         = \"us-east-1\"\nchild_name     = \"demo.dev.example.com\"\nparent_zone_id = \"REPLACE_WITH_PARENT_ZONE_ID\"\nalb_dns_name   = \"REPLACE_WITH_ALB_DNS_NAME\"\nalb_zone_id    = \"REPLACE_WITH_ALB_CANONICAL_ZONE_ID\"",
+      "chapter": "Terraform Build",
+      "notes": "The parent ID selects where to publish the referral. The ALB canonical zone ID belongs to the alias target, not to either lab zone.",
+      "footer": "Illustrative values only • Never apply with placeholders"
+    },
+    {
+      "type": "code",
+      "duration": 10,
+      "headline": "Create the child zone first",
+      "narration": "Route 53 assigns the new public hosted zone its authoritative servers. The zone ID identifies where the child records live; the assigned server names are what the parent must advertise later.",
+      "filename": "child-zone.tf",
+      "language": "hcl",
+      "code": "resource \"aws_route53_zone\" \"child\" {\n  name = var.child_name\n}",
+      "chapter": "Terraform Build",
+      "notes": "Creating the zone does not modify the parent.",
+      "footer": "Zone outputs: zone_id and name_servers"
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Add a literal A record with a known answer",
+      "narration": "Place check under the child name and write it to the child zone ID. Its documentation IPv4 address makes the direct query easy to verify; the 60-second TTL is for this record, not the parent’s negative cache.",
+      "filename": "check-record.tf",
+      "language": "hcl",
+      "code": "resource \"aws_route53_record\" \"check\" {\n  zone_id = aws_route53_zone.child.zone_id\n  name    = \"check.${var.child_name}\"\n  type    = \"A\"\n  ttl     = 60\n  records = [\"192.0.2.10\"]\n}",
+      "chapter": "Terraform Build",
+      "notes": "Highlight the zone reference first, then the literal answer.",
+      "footer": "Expected check answer: 192.0.2.10"
+    },
+    {
+      "type": "code",
+      "duration": 18,
+      "headline": "Point the apex A alias at the existing ALB",
+      "narration": "The outer zone ID owns the record. Inside alias, the DNS name and canonical zone ID identify the ALB. Use an alias block instead of literal records, and omit ttl. This lab does not use target health for DNS selection.",
+      "filename": "apex-alias.tf",
+      "language": "hcl",
+      "code": "resource \"aws_route53_record\" \"apex\" {\n  zone_id = aws_route53_zone.child.zone_id\n  name    = var.child_name\n  type    = \"A\"\n  alias {\n    name                   = var.alb_dns_name\n    zone_id                = var.alb_zone_id\n    evaluate_target_health = false\n  }\n}",
+      "chapter": "Terraform Build",
+      "notes": "Highlight the two zone IDs in turn. No listener or ALB infrastructure is created here.",
+      "footer": "Child zone owns the record • ALB zone identifies the target"
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Put the child NS referral in the parent",
+      "narration": "With delegate off, count is zero. With it on, Terraform writes one NS RRset in the dedicated parent. Pull the full server set from the child zone rather than copying a single server by hand.",
+      "filename": "delegation.tf",
+      "language": "hcl",
+      "code": "resource \"aws_route53_record\" \"delegation\" {\n  count   = var.delegate ? 1 : 0\n  zone_id = var.parent_zone_id\n  name    = var.child_name\n  type    = \"NS\"\n  ttl     = 60\n  records = aws_route53_zone.child.name_servers\n}",
+      "chapter": "Terraform Build",
+      "notes": "Stop if the baseline reveals an existing delegation or conflicting child record. Do not take it over.",
+      "footer": "Phase two should add only this parent NS RRset"
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Read query targets from Terraform state",
+      "narration": "Use one assigned server for the direct query, the child name for the lookups, and the zone ID for the deletion check. The full set is available separately to compare against the parent referral.",
+      "filename": "outputs.tf",
+      "language": "hcl",
+      "code": "output \"child_ns\" {\n  value = aws_route53_zone.child.name_servers[0]\n}\n\noutput \"child_name\" {\n  value = var.child_name\n}\n\noutput \"child_zone_id\" {\n  value = aws_route53_zone.child.zone_id\n}",
+      "chapter": "Terraform Build",
+      "notes": "The companion also exports child_name_servers for the full referral comparison.",
+      "footer": "Use assigned servers, not a guessed Route 53 hostname"
+    },
+    {
+      "type": "code",
+      "duration": 17,
+      "headline": "Phase one: review a plan with delegation off",
+      "narration": "Check formatting, initialize and validate before planning. Inspect the saved plan: only the child zone, check A record and apex A alias should be created. Apply that same plan only after review and authorization.",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform fmt -check\nterraform init\nterraform validate\nterraform plan -var-file=lab.tfvars -var=delegate=false \\\n  -out=child.tfplan\nterraform show child.tfplan\n# Pause for human review and explicit approval.\nterraform apply child.tfplan",
+      "chapter": "Phase One: Undelegated",
+      "notes": "If the fixture or approvals are missing, stop at local validation. Init may fetch the provider; no cloud plan or apply is authorized by this draft.",
+      "footer": "Illustrative commands • Never run as one unattended batch"
+    },
+    {
+      "type": "code",
+      "duration": 16,
+      "headline": "Ask the child directly, then test the parent boundary",
+      "narration": "From the confirmed parent authority, set PARENT_NS in the shell first. Query the child server for both A records, then ask the parent for the apex A with recursion disabled. Look for a referral, not an A answer, from the parent.",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "CHILD=$(terraform output -raw child_name)\nNS=$(terraform output -raw child_ns)\nZID=$(terraform output -raw child_zone_id)\n: \"${PARENT_NS:?Set PARENT_NS to a confirmed parent server}\"\ndig @\"$NS\" \"check.$CHILD\" A +norecurse\ndig @\"$NS\" \"$CHILD\" A +norecurse\ndig @\"$PARENT_NS\" \"$CHILD\" A +norecurse",
+      "chapter": "Phase One: Undelegated",
+      "notes": "Use the same parent server for the before/after comparison. Keep ZID for cleanup, not as a DNS query target.",
+      "footer": "Illustrative commands • Inspect status, aa flag and sections"
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "The child can answer before the parent can refer",
+      "narration": "Both child queries should return NOERROR and aa. Check should return exactly the documentation IP; the apex should return nonempty ALB IPv4 answers. The parent response must contain no NS referral for this child.",
+      "filename": "Expected output",
+      "language": "text",
+      "code": "Direct child: check A\n  status: NOERROR   flags include: aa\n  ANSWER: 192.0.2.10\nDirect child: apex A\n  status: NOERROR   flags include: aa\n  ANSWER: <one or more ALB IPv4 addresses>\nDirect parent: child apex A\n  No child NS referral in AUTHORITY",
+      "chapter": "Phase One: Undelegated",
+      "notes": "Simulated evidence summary, not raw dig output. Do not require a specific negative response code from the parent.",
+      "footer": "Expected output • Simulated, not captured"
+    },
+    {
+      "type": "code",
+      "duration": 14,
+      "headline": "Phase two: publish only the parent referral",
+      "narration": "Turn delegation on and inspect the new saved plan. It should add just the NS RRset in the dedicated parent. Stop if the child zone or its A records would change, or if the plan touches anything outside the lab.",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform plan -var-file=lab.tfvars -var=delegate=true \\\n  -out=delegate.tfplan\nterraform show delegate.tfplan\n# Pause for human review and explicit approval.\nterraform apply delegate.tfplan",
+      "chapter": "Phase Two: Delegated",
+      "notes": "Reconfirm the DNS change approval before applying. Cut the wait, not the review.",
+      "footer": "Illustrative commands • Expected plan: one NS RRset added"
+    },
+    {
+      "type": "code",
+      "duration": 12,
+      "headline": "Check the referral, then use the normal resolver",
+      "narration": "Repeat the same parent query and compare its AUTHORITY section with Terraform’s full server list. Then query without a server override so dig uses the configured recursive resolver. Let cached negatives expire before calling a failure.",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform output -json child_name_servers\ndig @\"$PARENT_NS\" \"$CHILD\" A +norecurse\ndig \"$CHILD\" A",
+      "chapter": "Phase Two: Delegated",
+      "notes": "Compare NS names as a set, ignoring order and trailing-dot presentation. Do not require a fixed set of ALB IPs across queries.",
+      "footer": "Illustrative commands • Parent referral and recursive result"
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Delegation makes the apex discoverable",
+      "narration": "The parent should refer to the exact assigned child servers. A normal recursive query should return NOERROR and apex A answers. That verifies DNS resolution in this lab, not the ALB listener, target health or application behavior.",
+      "filename": "Expected output",
+      "language": "text",
+      "code": "Direct parent: child apex A\n  AUTHORITY: <child name> NS <assigned child server 1>\n  ... all assigned child servers, matching Terraform ...\nDefault recursive resolver: child apex A\n  status: NOERROR\n  ANSWER: <one or more ALB IPv4 addresses>",
+      "chapter": "Phase Two: Delegated",
+      "notes": "Simulated evidence summary. Highlight the referral in AUTHORITY, then status and A answers in the recursive result.",
+      "footer": "Expected output • Simulated, not captured"
+    },
+    {
+      "type": "code",
+      "duration": 17,
+      "headline": "Withdraw the referral before destroying the zone",
+      "narration": "Review a delegate-off plan that removes only the parent NS record and apply it first. Then review the destroy plan: it should remove only the two child records and child zone. Keep the parent zone and existing ALB intact.",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform plan -var-file=lab.tfvars -var=delegate=false \\\n  -out=withdraw.tfplan\nterraform show withdraw.tfplan\n# Approve the withdrawal before applying.\nterraform apply withdraw.tfplan\nterraform plan -destroy -var-file=lab.tfvars \\\n  -var=delegate=false -out=cleanup.tfplan\nterraform show cleanup.tfplan\n# Approve the destroy plan before applying.\nterraform apply cleanup.tfplan",
+      "chapter": "Cleanup",
+      "notes": "Use the same isolated state. Cached referrals may outlive withdrawal; the parent’s authoritative data is the cleanup check.",
+      "footer": "Illustrative commands • Two separate human review stops"
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Verify parent restoration and child-zone deletion",
+      "narration": "Compare the parent RRset collection with the pre-lab baseline, disregarding response order. Then test the saved child zone ID. NoSuchHostedZone is the expected deletion result; AccessDenied is not evidence of deletion.",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "# PARENT_ZID is the approved parent zone ID.\n: \"${PARENT_ZID:?Set the approved parent hosted zone ID}\"\naws route53 list-resource-record-sets \\\n  --hosted-zone-id \"$PARENT_ZID\" --output json > parent-after.json\ndig @\"$PARENT_NS\" \"$CHILD\" A +norecurse\naws route53 get-hosted-zone --id \"$ZID\"",
+      "chapter": "Cleanup",
+      "notes": "Keep baseline and after snapshots private. Capture the complete RRset collection, not just one page.",
+      "footer": "Illustrative commands • Compare with the captured baseline"
+    },
+    {
+      "type": "code",
+      "duration": 10,
+      "headline": "Cleanup passes only when both checks agree",
+      "narration": "The parent’s record collection should match the approved pre-lab snapshot. The child zone lookup should return NoSuchHostedZone. The ALB is outside this Terraform state and stays in place.",
+      "filename": "Expected output",
+      "language": "text",
+      "code": "Parent RRsets: match the pre-lab baseline\nDirect parent query: no child NS referral\nGetHostedZone: NoSuchHostedZone",
+      "chapter": "Cleanup",
+      "notes": "Simulated evidence summary. Any mismatch or inconclusive response blocks the technical gate.",
+      "footer": "Expected output • Simulated, not captured"
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Child answers. Parent refers. Resolver finds.",
+      "narration": "Expected result: the child answers directly before delegation; the parent refers to the assigned servers after delegation; then the default resolver returns NOERROR with apex A answers. Each query proves a different link in the DNS chain.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Recap",
+      "notes": "No commands ran and no evidence was captured. Owner storyboard approval precedes rendering. Technical, visual and packaging gates remain open; use the approved automated close with @DevOpsMadeEz.",
+      "footer": "Draft only • Unverified lab and reference comparison block release",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Ask the child",
+            "detail": "Confirms an authoritative answer independent of delegation."
+          },
+          {
+            "label": "Ask the parent",
+            "detail": "Confirms whether it refers resolvers to the assigned servers."
+          },
+          {
+            "label": "Ask your resolver",
+            "detail": "Confirms the apex resolves over the normal client path."
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "duration": 10,
+      "type": "outro"
+    }
+  ]
+}
